@@ -41,7 +41,10 @@ export const stores = pgTable("stores", {
   logoUrl: text("logo_url"),
   currency: text("currency").default("NGN").notNull(),
   ...timestamps,
-}, (t) => [index("stores_owner_idx").on(t.ownerId)]).enableRLS();
+}, (t) => [
+  // One store per seller for now. Drop the unique to allow several later.
+  uniqueIndex("stores_owner_idx").on(t.ownerId),
+]).enableRLS();
 
 // ---------- Products ----------
 export const products = pgTable("products", {
