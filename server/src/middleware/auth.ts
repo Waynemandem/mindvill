@@ -5,6 +5,7 @@ import { HttpError } from "../lib/errors.js";
 export type AuthUser = {
   id: string; // Supabase Auth user id, same as profiles.id
   email: string | undefined;
+  name: string | undefined; // from sign-up or Google; used to fill a new profile
 };
 
 declare global {
@@ -21,6 +22,13 @@ function readBearerToken(header: string | undefined): string | undefined {
   return scheme?.toLowerCase() === "bearer" && token ? token : undefined;
 }
 
+function readName(meta: { full_name?: unknown; name?: unknown } | undefined): string | undefined {
+  const value = meta?.full_name ?? meta?.name;
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim().slice(0, 100);
+  return trimmed || undefined;
+}
+
 /** Rejects the request with 401 unless it carries a valid Supabase access token. */
 export const requireAuth: RequestHandler = async (req, _res, next) => {
   const token = readBearerToken(req.headers.authorization);
@@ -28,7 +36,7 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
 
   try {
     const claims = await verifySupabaseToken(token);
-    req.auth = { id: claims.sub, email: claims.email };
+    req.auth = { id: claims.sub, email: claims.email, name: readName(claims.user_metadata) };
   } catch {
     throw new HttpError(401, "Invalid or expired access token", "unauthenticated");
   }

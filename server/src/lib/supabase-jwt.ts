@@ -17,6 +17,8 @@ export type SupabaseClaims = JWTPayload & {
   email?: string;
   phone?: string;
   role?: string;
+  // Set at sign-up (full_name) or by Google (full_name / name)
+  user_metadata?: { full_name?: unknown; name?: unknown };
 };
 
 /** Verifies a Supabase access token. Throws if it is invalid, expired or not from our project. */
