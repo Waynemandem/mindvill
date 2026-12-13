@@ -1,0 +1,26 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { SignupForm } from "./signup-form";
+import { GoogleButton, Divider } from "@/components/auth/google-button";
+
+export const metadata: Metadata = { title: "Create your account" };
+
+export default function SignupPage() {
+  return (
+    <>
+      <h1 className="text-xl font-semibold text-neutral-900">Start selling on Mindvill</h1>
+      <p className="mt-1 text-sm text-neutral-500">Free to join. You only pay when you make a sale.</p>
+      <div className="mt-6 space-y-5">
+        <GoogleButton next="/dashboard" label="Sign up with Google" />
+        <Divider />
+        <SignupForm />
+      </div>
+      <p className="mt-6 text-center text-sm text-neutral-600">
+        Already have an account?{" "}
+        <Link href="/login" className="font-semibold text-brand hover:underline">
+          Log in
+        </Link>
+      </p>
+    </>
+  );
+}

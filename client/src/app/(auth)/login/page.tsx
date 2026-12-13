@@ -1,0 +1,53 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { LoginForm } from "./login-form";
+import { GoogleButton, Divider } from "@/components/auth/google-button";
+import { safeNext } from "@/lib/redirect";
+
+export const metadata: Metadata = { title: "Log in" };
+
+const ERRORS: Record<string, string> = {
+  link_invalid: "That link is invalid or has expired. Request a new one below.",
+  oauth_failed: "Google sign-in didn't complete. Please try again.",
+  session_expired: "Your session expired. Please log in again.",
+};
+
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
+  return (
+    <>
+      <h1 className="text-xl font-semibold text-neutral-900">Welcome back</h1>
+      <p className="mt-1 text-sm text-neutral-500">Log in to manage your store.</p>
+      <div className="mt-6 space-y-5">
+        {/* Reads ?next and ?error from the URL, so it renders at request time */}
+        <Suspense fallback={<FormSkeleton />}>
+          <LoginOptions searchParams={searchParams} />
+        </Suspense>
+      </div>
+      <p className="mt-6 text-center text-sm text-neutral-600">
+        New to Mindvill?{" "}
+        <Link href="/signup" className="font-semibold text-brand hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </>
+  );
+}
+
+async function LoginOptions({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
+  const params = await searchParams;
+  const next = safeNext(params.next);
+  const errorKey = typeof params.error === "string" ? params.error : undefined;
+
+  return (
+    <>
+      <GoogleButton next={next} />
+      <Divider />
+      <LoginForm next={next} initialError={errorKey ? ERRORS[errorKey] : undefined} />
+    </>
+  );
+}
+
+function FormSkeleton() {
+  return <div className="h-72 animate-pulse rounded-lg bg-neutral-100" aria-hidden="true" />;
+}

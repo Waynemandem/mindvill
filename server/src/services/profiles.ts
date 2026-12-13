@@ -19,7 +19,7 @@ export async function getOrCreateProfile(user: AuthUser): Promise<Profile> {
 
   const [created] = await db
     .insert(profiles)
-    .values({ id: user.id, email: user.email.toLowerCase() })
+    .values({ id: user.id, email: user.email.toLowerCase(), fullName: user.name ?? null })
     .onConflictDoNothing() // two first requests at once: the second does nothing
     .returning();
   if (created) return created;
