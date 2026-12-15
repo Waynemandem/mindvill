@@ -37,7 +37,13 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
   try {
     const claims = await verifySupabaseToken(token);
     req.auth = { id: claims.sub, email: claims.email, name: readName(claims.user_metadata) };
-  } catch {
+  } catch (error) {
+    // Expired tokens are routine; anything else is usually a config mismatch
+    // (SUPABASE_URL or SUPABASE_JWT_SECRET), so say why in the server log.
+    const code = (error as { code?: string }).code;
+    if (code !== "ERR_JWT_EXPIRED") {
+      console.warn(`[auth] Rejected access token: ${error instanceof Error ? error.message : error}`);
+    }
     throw new HttpError(401, "Invalid or expired access token", "unauthenticated");
   }
   next();
