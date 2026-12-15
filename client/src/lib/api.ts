@@ -77,3 +77,37 @@ export type Store = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type ProductStatus = "draft" | "published" | "archived";
+
+export type ProductFile = {
+  id: string;
+  productId: string;
+  fileName: string;
+  storagePath: string;
+  sizeBytes: number;
+  mimeType: string | null;
+  createdAt: string;
+};
+
+export type Product = {
+  id: string;
+  storeId: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  price: number; // kobo
+  currency: string;
+  coverImageUrl: string | null;
+  status: ProductStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ProductDetail = Product & {
+  files: ProductFile[];
+  /** Why it can't be published yet; empty when it can. */
+  publishProblems: string[];
+  limits: { maxFileMb: number; maxFiles: number };
+};
+export type ProductSummary = Product & { fileCount: number };

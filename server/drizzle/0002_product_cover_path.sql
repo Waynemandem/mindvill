@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "cover_image_path" text;
