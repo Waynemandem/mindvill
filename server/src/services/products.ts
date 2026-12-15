@@ -174,10 +174,20 @@ export async function createUpload(ownerId: string, productId: string, req: Uplo
   const path = `${product.storeId}/${product.id}/${randomUUID()}/${safeFileName(req.fileName)}`;
   const { data, error } = await storage().from(bucket).createSignedUploadUrl(path);
   if (error || !data) {
+    if (isMissingBucket(error)) {
+      console.error(`[storage] Bucket "${bucket}" doesn't exist in this Supabase project. Run: cd server && npm run storage:setup`);
+      throw new HttpError(503, "File uploads aren't set up yet. Please try again later.", "storage_not_configured");
+    }
     console.error(`[storage] createSignedUploadUrl failed: ${error?.message}`);
     throw new HttpError(502, "Couldn't start the upload. Please try again.", "storage_error");
   }
   return { bucket, path, token: data.token, signedUrl: data.signedUrl };
+}
+
+/** Supabase Storage answers "The related resource does not exist" / "Bucket not found" when a bucket is missing. */
+function isMissingBucket(error: unknown) {
+  const message = (error as { message?: string } | null)?.message ?? "";
+  return /related resource does not exist|bucket not found/i.test(message);
 }
 
 /** Reads what actually landed in storage, so we never trust the browser's word for it. */
