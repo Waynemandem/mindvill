@@ -6,6 +6,8 @@ export class ApiError extends Error {
     public readonly status: number,
     public readonly code: string,
     message: string,
+    /** Field-level problems from the server's validation, e.g. { slug: ["That link is reserved"] } */
+    public readonly fieldErrors: Record<string, string[]> = {},
   ) {
     super(message);
     this.name = "ApiError";
@@ -43,7 +45,12 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     const error = body?.error ?? {};
-    throw new ApiError(res.status, error.code ?? "error", error.message ?? "Something went wrong");
+    const fieldErrors: Record<string, string[]> = {};
+    for (const issue of error.issues ?? []) {
+      const field = String(issue.path?.[0] ?? "");
+      if (field) (fieldErrors[field] ??= []).push(issue.message);
+    }
+    throw new ApiError(res.status, error.code ?? "error", error.message ?? "Something went wrong", fieldErrors);
   }
   return body as T;
 }
@@ -55,6 +62,18 @@ export type Profile = {
   fullName: string | null;
   phone: string | null;
   kycStatus: "unverified" | "pending" | "verified" | "rejected";
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Store = {
+  id: string;
+  ownerId: string;
+  name: string;
+  slug: string;
+  bio: string | null;
+  logoUrl: string | null;
+  currency: string;
   createdAt: string;
   updatedAt: string;
 };

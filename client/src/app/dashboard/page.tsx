@@ -1,25 +1,31 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
-import { apiFetch, ApiError, type Profile } from "@/lib/api";
+import Link from "next/link";
+import { apiFetch, ApiError, type Profile, type Store } from "@/lib/api";
+import { storeLink } from "@/lib/slug";
 import { Alert } from "@/components/ui/alert";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default function DashboardPage() {
+export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
-      <Dashboard />
+      <Dashboard searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Dashboard() {
+async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
   await getCurrentUser(); // verifies the session; redirects to /login if there is none
 
   let profile: Profile;
+  let store: Store | null;
   try {
-    ({ profile } = await apiFetch<{ profile: Profile }>("/me"));
+    [{ profile }, { store }] = await Promise.all([
+      apiFetch<{ profile: Profile }>("/me"),
+      apiFetch<{ store: Store | null }>("/stores/me"),
+    ]);
   } catch (error) {
     const message =
       error instanceof ApiError && error.code === "api_unreachable"
@@ -33,6 +39,7 @@ async function Dashboard() {
   }
 
   const firstName = profile.fullName?.trim().split(/\s+/)[0];
+  const justCreated = (await searchParams).store === "created";
 
   return (
     <div className="space-y-6">
@@ -59,10 +66,38 @@ async function Dashboard() {
         </dl>
       </section>
 
-      <section className="rounded-2xl border border-dashed border-neutral-300 bg-white p-5">
-        <h2 className="text-sm font-semibold text-neutral-900">Next: create your store</h2>
-        <p className="mt-1 text-sm text-neutral-500">Coming soon. Pick a name and link, then add your first product.</p>
-      </section>
+      {store ? (
+        <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+          {justCreated && (
+            <p className="mb-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">🎉 Your store is ready.</p>
+          )}
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-neutral-900">{store.name}</h2>
+              <p className="mt-0.5 truncate text-sm text-brand">{storeLink(store.slug)}</p>
+              {store.bio && <p className="mt-2 text-sm text-neutral-600">{store.bio}</p>}
+            </div>
+            <Link
+              href="/dashboard/store"
+              className="shrink-0 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-50"
+            >
+              Edit
+            </Link>
+          </div>
+          <p className="mt-4 text-xs text-neutral-500">Next up: add your first product. Your store page goes live once you have one.</p>
+        </section>
+      ) : (
+        <section className="rounded-2xl border border-dashed border-neutral-300 bg-white p-5">
+          <h2 className="text-sm font-semibold text-neutral-900">Create your store</h2>
+          <p className="mt-1 text-sm text-neutral-500">Pick a name and a link buyers will remember. Takes a minute.</p>
+          <Link
+            href="/dashboard/store/new"
+            className="mt-4 inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark"
+          >
+            Create store
+          </Link>
+        </section>
+      )}
     </div>
   );
 }
