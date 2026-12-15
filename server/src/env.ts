@@ -21,4 +21,9 @@ export const env = {
   // Only for older Supabase projects that sign tokens with a shared secret (HS256).
   // Leave empty for projects using JWT signing keys; tokens are then checked against the JWKS.
   supabaseJwtSecret: process.env.SUPABASE_JWT_SECRET || undefined,
+  // Server-only key for Supabase Storage (secret key, or the legacy service_role key).
+  // Optional at startup so the rest of the API runs without it; uploads need it.
+  supabaseSecretKey: process.env.SUPABASE_SECRET_KEY || undefined,
+  // Largest product file in MB. Supabase's Free plan caps uploads at 50 MB.
+  maxProductFileMb: Number(process.env.MAX_PRODUCT_FILE_MB ?? 50),
 };

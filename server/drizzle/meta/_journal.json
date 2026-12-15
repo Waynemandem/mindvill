@@ -15,6 +15,13 @@
       "when": 1797154656422,
       "tag": "0001_one_store_per_seller",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797312230897,
+      "tag": "0002_product_cover_path",
+      "breakpoints": true
     }
   ]
 }

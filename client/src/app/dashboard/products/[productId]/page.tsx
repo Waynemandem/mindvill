@@ -1,0 +1,91 @@
+import { Suspense, type ReactNode } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { apiFetch, ApiError, type ProductDetail } from "@/lib/api";
+import { getCurrentUser } from "@/lib/auth";
+import { koboToInput } from "@/lib/money";
+import { Alert } from "@/components/ui/alert";
+import { ProductForm } from "../product-form";
+import { updateProductAction } from "../actions";
+import { StatusBadge } from "../status-badge";
+import { CoverUploader } from "./cover-uploader";
+import { FilesUploader } from "./files-uploader";
+import { DeleteProductButton, PublishPanel } from "./publish-panel";
+
+export const metadata: Metadata = { title: "Edit product" };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default function ProductPage({ params, searchParams }: PageProps<"/dashboard/products/[productId]">) {
+  return (
+    <div className="mx-auto max-w-3xl">
+      <Link href="/dashboard/products" className="text-sm text-neutral-500 hover:text-neutral-800">
+        ← Products
+      </Link>
+      <Suspense fallback={<div className="mt-4 h-96 animate-pulse rounded-2xl bg-neutral-200" />}>
+        <ProductEditor params={params} searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function ProductEditor({ params, searchParams }: PageProps<"/dashboard/products/[productId]">) {
+  await getCurrentUser();
+  const { productId } = await params;
+  if (!UUID.test(productId)) notFound();
+  const isNew = (await searchParams).new === "1";
+
+  let product: ProductDetail;
+  try {
+    ({ product } = await apiFetch<{ product: ProductDetail }>(`/products/${productId}`));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) notFound();
+    return <Alert>{error instanceof ApiError ? error.message : "We couldn't load this product."}</Alert>;
+  }
+
+  return (
+    <div className="mt-3 space-y-6">
+      <div className="flex items-center gap-3">
+        <h1 className="min-w-0 truncate text-2xl font-semibold text-neutral-900">{product.title}</h1>
+        <StatusBadge status={product.status} />
+      </div>
+      {isNew && product.files.length === 0 && <Alert tone="success">Product created. Now upload what buyers get, then publish.</Alert>}
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_17rem]">
+        <div className="space-y-6">
+          <Card title="Files" subtitle="What buyers download after paying. Kept private until they buy.">
+            <FilesUploader productId={product.id} files={product.files} maxMb={product.limits.maxFileMb} />
+          </Card>
+          <Card title="Details">
+            <ProductForm
+              action={updateProductAction.bind(null, product.id)}
+              initial={{ title: product.title, price: koboToInput(product.price), description: product.description ?? "" }}
+              submitLabel="Save changes"
+              pendingLabel="Saving…"
+            />
+          </Card>
+        </div>
+        <div className="space-y-6">
+          <Card title={product.status === "published" ? "Live" : "Publish"}>
+            <PublishPanel productId={product.id} status={product.status} problems={product.publishProblems} />
+          </Card>
+          <Card title="Cover image">
+            <CoverUploader productId={product.id} coverUrl={product.coverImageUrl} />
+          </Card>
+          <DeleteProductButton productId={product.id} title={product.title} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+      <h2 className="text-sm font-semibold text-neutral-900">{title}</h2>
+      {subtitle && <p className="mt-0.5 text-xs text-neutral-500">{subtitle}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}

@@ -55,7 +55,8 @@ export const products = pgTable("products", {
   description: text("description"),
   price: integer("price").notNull(), // smallest unit (kobo): ₦5,000 = 500000
   currency: text("currency").default("NGN").notNull(),
-  coverImageUrl: text("cover_image_url"),
+  coverImageUrl: text("cover_image_url"),   // public URL shown to buyers
+  coverImagePath: text("cover_image_path"), // where it lives in the product-covers bucket
   status: productStatus("status").default("draft").notNull(),
   ...timestamps,
 }, (t) => [

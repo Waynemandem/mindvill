@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
 import Link from "next/link";
-import { apiFetch, ApiError, type Profile, type Store } from "@/lib/api";
+import { apiFetch, ApiError, type ProductSummary, type Profile, type Store } from "@/lib/api";
 import { storeLink } from "@/lib/slug";
 import { Alert } from "@/components/ui/alert";
 
@@ -37,6 +37,12 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
           : "Something went wrong loading your account.";
     return <Alert>{message}</Alert>;
   }
+
+  // Product counts are a nice-to-have on this page; don't fail the dashboard over them.
+  const products = store
+    ? await apiFetch<{ products: ProductSummary[] }>("/products").then((r) => r.products, () => null)
+    : null;
+  const live = products?.filter((p) => p.status === "published").length ?? 0;
 
   const firstName = profile.fullName?.trim().split(/\s+/)[0];
   const justCreated = (await searchParams).store === "created";
@@ -84,7 +90,21 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
               Edit
             </Link>
           </div>
-          <p className="mt-4 text-xs text-neutral-500">Next up: add your first product. Your store page goes live once you have one.</p>
+          <div className="mt-4 flex items-center justify-between gap-4 border-t border-neutral-100 pt-4">
+            <p className="text-sm text-neutral-600">
+              {products === null
+                ? "Your products"
+                : products.length === 0
+                  ? "No products yet. Add your first one to start selling."
+                  : `${products.length} ${products.length === 1 ? "product" : "products"} · ${live} live`}
+            </p>
+            <Link
+              href={products?.length === 0 ? "/dashboard/products/new" : "/dashboard/products"}
+              className="shrink-0 rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-dark"
+            >
+              {products?.length === 0 ? "Add product" : "Manage products"}
+            </Link>
+          </div>
         </section>
       ) : (
         <section className="rounded-2xl border border-dashed border-neutral-300 bg-white p-5">
