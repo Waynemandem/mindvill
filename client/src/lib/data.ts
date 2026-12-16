@@ -1,0 +1,15 @@
+import "server-only";
+import { cache } from "react";
+import { apiFetch, type ProductSummary, type Profile, type Store } from "./api";
+
+// Deduplicated per request: the layout and the page can both ask without a second API call.
+export const getProfile = cache(async () => (await apiFetch<{ profile: Profile }>("/me")).profile);
+export const getMyStore = cache(async () => (await apiFetch<{ store: Store | null }>("/stores/me")).store);
+export const getMyProducts = cache(async () => (await apiFetch<{ products: ProductSummary[] }>("/products")).products);
+
+export function initials(name: string | null | undefined, email: string): string {
+  const words = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0]![0]! + words[words.length - 1]![0]!).toUpperCase();
+  if (words.length === 1) return words[0]!.slice(0, 2).toUpperCase();
+  return email.slice(0, 2).toUpperCase();
+}

@@ -13,15 +13,10 @@ export default function ProductsPage({ searchParams }: PageProps<"/dashboard/pro
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <div>
-          <Link href="/dashboard" className="text-sm text-neutral-500 hover:text-neutral-800">
-            ← Dashboard
-          </Link>
-          <h1 className="mt-1 text-2xl font-semibold text-neutral-900">Products</h1>
-        </div>
+        <h1 className="font-display text-[2.4rem] font-medium leading-none tracking-tight sm:text-5xl">Products</h1>
         <Link
           href="/dashboard/products/new"
-          className="inline-flex h-10 shrink-0 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark"
+          className="inline-flex h-11 shrink-0 items-center rounded-full bg-forest px-5 text-sm font-semibold text-cream hover:bg-forest-soft"
         >
           New product
         </Link>
@@ -43,7 +38,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/dashboard/products
   } catch (error) {
     if (error instanceof ApiError && error.code === "no_store") {
       return (
-        <section className="rounded-2xl border border-dashed border-neutral-300 bg-white p-5">
+        <section className="rounded-[1.75rem] border border-dashed border-sand bg-paper/60 p-5">
           <h2 className="text-sm font-semibold text-neutral-900">Create your store first</h2>
           <p className="mt-1 text-sm text-neutral-500">Products live in your store, so set that up and come back.</p>
           <Link
@@ -62,7 +57,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/dashboard/products
     <div className="space-y-4">
       {deleted && <Alert tone="success">Product deleted.</Alert>}
       {products.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-neutral-300 bg-white p-8 text-center">
+        <section className="rounded-[1.75rem] border border-dashed border-sand bg-paper/60 p-8 text-center">
           <p className="text-3xl" aria-hidden="true">📦</p>
           <h2 className="mt-2 text-sm font-semibold text-neutral-900">No products yet</h2>
           <p className="mt-1 text-sm text-neutral-500">
@@ -70,10 +65,10 @@ async function ProductList({ searchParams }: Pick<PageProps<"/dashboard/products
           </p>
         </section>
       ) : (
-        <ul className="divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+        <ul className="divide-y divide-sand overflow-hidden rounded-[1.75rem] border border-sand bg-paper">
           {products.map((p) => (
             <li key={p.id}>
-              <Link href={`/dashboard/products/${p.id}`} className="flex items-center gap-4 p-4 hover:bg-neutral-50">
+              <Link href={`/dashboard/products/${p.id}`} className="flex items-center gap-4 p-4 hover:bg-cream">
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
                   {p.coverImageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
