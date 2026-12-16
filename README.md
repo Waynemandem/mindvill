@@ -1,4 +1,4 @@
-# MindVill
+# MindVill Digital Platform
 
 A platform for African creators to sell digital products (ebooks, courses, templates, presets, tickets) and **get paid fast**, with **real people answering support**.
 
