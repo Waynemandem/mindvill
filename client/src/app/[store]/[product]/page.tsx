@@ -1,0 +1,154 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getStorefrontProduct, summary } from "@/lib/storefront";
+import { formatBytes, formatNaira } from "@/lib/money";
+import { siteUrl } from "@/lib/site";
+import { Cover, ProductCard, StoreMark, StorefrontShell } from "@/components/storefront/parts";
+import { ShareButton } from "@/components/storefront/share-button";
+
+const productUrl = (store: string, product: string) => `${siteUrl()}/${store}/${product}`;
+
+export async function generateMetadata({ params }: PageProps<"/[store]/[product]">): Promise<Metadata> {
+  const { store: s, product: p } = await params;
+  const data = await getStorefrontProduct(s, p);
+  // Crawlers (WhatsApp, Google…) wait for metadata, so this gives them a real 404 status.
+  // Browsers get the streamed page with the not-found UI and a noindex tag.
+  if (!data) notFound();
+  const { store, product } = data;
+  const title = `${product.title} · ${formatNaira(product.price)}`;
+  const description = summary(product.description) ?? `${product.title} by ${store.name} on Mindvill.`;
+  const url = productUrl(store.slug, product.slug);
+  return {
+    title: { absolute: `${product.title} · ${store.name}` },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: `${store.name} on Mindvill`,
+      ...(product.coverImageUrl ? { images: [{ url: product.coverImageUrl, width: 1200, height: 1200, alt: product.title }] } : {}),
+    },
+    twitter: { card: product.coverImageUrl ? "summary_large_image" : "summary", title, description },
+  };
+}
+
+export default function ProductPage({ params }: PageProps<"/[store]/[product]">) {
+  return (
+    <StorefrontShell>
+      <Suspense fallback={<ProductSkeleton />}>
+        <Product params={params} />
+      </Suspense>
+    </StorefrontShell>
+  );
+}
+
+async function Product({ params }: Pick<PageProps<"/[store]/[product]">, "params">) {
+  const { store: s, product: p } = await params;
+  const data = await getStorefrontProduct(s, p);
+  if (!data) notFound();
+  const { store, product, moreFromStore } = data;
+  const { fileCount, totalBytes, kinds } = product.contents;
+  const free = product.price === 0;
+
+  return (
+    <>
+      <nav aria-label="Breadcrumb" className="animate-rise">
+        <Link
+          href={`/${store.slug}`}
+          className="inline-flex items-center gap-2.5 rounded-full bg-frost/70 py-1 pl-1 pr-4 text-sm font-semibold text-navy backdrop-blur transition-colors hover:bg-frost"
+        >
+          <StoreMark store={store} size="sm" />
+          {store.name}
+        </Link>
+      </nav>
+
+      <article className="mt-6 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
+        <div className="animate-rise lg:sticky lg:top-8 lg:self-start" style={{ animationDelay: "60ms" }}>
+          <div className="overflow-hidden rounded-[2rem] border border-ice/80 bg-frost shadow-[0_40px_80px_-48px_rgba(12,36,68,0.8)]">
+            <Cover product={product} />
+          </div>
+        </div>
+
+        <div className="animate-rise" style={{ animationDelay: "120ms" }}>
+          <h1 className="font-display text-[2.3rem] font-medium leading-[1.05] tracking-tight sm:text-5xl">{product.title}</h1>
+          <p className="font-display tabular mt-4 text-4xl font-medium text-harbour">{formatNaira(product.price)}</p>
+
+          <div className="mt-7 rounded-3xl border border-ice bg-frost/80 p-5 backdrop-blur">
+            <button
+              type="button"
+              disabled
+              aria-describedby="buy-note"
+              className="flex h-14 w-full cursor-not-allowed items-center justify-center rounded-full bg-navy/35 text-base font-semibold text-frost"
+            >
+              {free ? "Get it free · Available soon" : "Buy now · Available soon"}
+            </button>
+            <p id="buy-note" className="mt-3 text-center text-sm text-slate-ink">
+              Checkout is opening soon. Save this page or share it, and come back to it.
+            </p>
+            <div className="mt-4 flex justify-center">
+              <ShareButton title={product.title} url={productUrl(store.slug, product.slug)} />
+            </div>
+          </div>
+
+          {fileCount > 0 && (
+            <dl className="mt-6 grid grid-cols-3 divide-x divide-ice rounded-3xl border border-ice bg-frost/60 text-center">
+              <div className="p-4">
+                <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-slate-ink">Files</dt>
+                <dd className="font-display mt-1 text-2xl font-medium">{fileCount}</dd>
+              </div>
+              <div className="p-4">
+                <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-slate-ink">Format</dt>
+                <dd className="mt-1.5 text-base font-semibold">{kinds.slice(0, 3).join(", ")}{kinds.length > 3 ? "…" : ""}</dd>
+              </div>
+              <div className="p-4">
+                <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-slate-ink">Size</dt>
+                <dd className="mt-1.5 text-base font-semibold">{formatBytes(totalBytes)}</dd>
+              </div>
+            </dl>
+          )}
+
+          {product.description && (
+            <section className="mt-8">
+              <h2 className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-slate-ink">About this product</h2>
+              <div className="mt-3 whitespace-pre-line text-[1.05rem] leading-relaxed text-navy/90">{product.description}</div>
+            </section>
+          )}
+        </div>
+      </article>
+
+      {moreFromStore.length > 0 && (
+        <section className="mt-16 sm:mt-20">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className="font-display text-3xl font-medium">More from {store.name}</h2>
+            <Link href={`/${store.slug}`} className="shrink-0 text-sm font-semibold text-harbour hover:text-navy">
+              See all →
+            </Link>
+          </div>
+          <ul className="mt-6 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-4">
+            {moreFromStore.map((item) => (
+              <li key={item.id}>
+                <ProductCard storeSlug={store.slug} product={item} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <div aria-hidden="true" className="grid gap-8 pt-14 lg:grid-cols-2 lg:gap-14">
+      <div className="aspect-square animate-pulse rounded-[2rem] bg-frost/50" />
+      <div className="space-y-4">
+        <div className="h-12 w-4/5 animate-pulse rounded-xl bg-frost/50" />
+        <div className="h-10 w-40 animate-pulse rounded-xl bg-frost/50" />
+        <div className="h-40 animate-pulse rounded-3xl bg-frost/50" />
+      </div>
+    </div>
+  );
+}

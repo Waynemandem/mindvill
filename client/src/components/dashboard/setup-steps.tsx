@@ -34,9 +34,14 @@ export function buildSteps(store: Store | null, products: ProductSummary[]): Ste
       ...(firstDraft ? { action: { href: `/dashboard/products/${firstDraft.id}`, label: "Finish it" } } : {}),
     },
     {
-      title: "Share your store link",
-      detail: STORE_PAGES_LIVE ? "Send it to WhatsApp, X and your bio." : "Unlocks when store pages go live, in the next update.",
-      state: STORE_PAGES_LIVE ? "todo" : "locked",
+      // Done once buyers have something to land on; the share kit beside this panel does the sharing
+      title: hasLive && STORE_PAGES_LIVE ? "Your store is live" : "Share your store link",
+      detail: !STORE_PAGES_LIVE
+        ? "Unlocks when store pages go live."
+        : hasLive
+          ? "Send the link to WhatsApp, X and your bio."
+          : "Opens up once a product is published.",
+      state: !STORE_PAGES_LIVE ? "locked" : hasLive ? "done" : "todo",
     },
     {
       title: "Add your payout bank account",

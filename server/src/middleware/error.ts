@@ -7,6 +7,8 @@ export const notFound: RequestHandler = (_req, res) => {
 };
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  // Never let a shared cache keep a failure: only real answers (2xx, 404) may be cached
+  if (!(err instanceof HttpError && err.status === 404)) res.set("Cache-Control", "no-store");
   if (err instanceof HttpError) {
     res.status(err.status).json({ error: { code: err.code ?? "error", message: err.message } });
     return;

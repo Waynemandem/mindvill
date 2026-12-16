@@ -1,7 +1,6 @@
-// Public store pages (mindvill.com/<store>) aren't built yet. Until they are, the dashboard
-// shows the share kit but keeps it locked, so sellers never send buyers to a page that 404s.
-// Flip this to true in the PR that ships store pages.
-export const STORE_PAGES_LIVE = false;
+// Public store pages (mindvill.com/<store>) are live, so the share kit is unlocked.
+// Set to false to lock sharing again (e.g. during maintenance) without removing the UI.
+export const STORE_PAGES_LIVE = true;
 
 export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mindvill.com").replace(/\/+$/, "");

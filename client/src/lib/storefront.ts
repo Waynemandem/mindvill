@@ -1,0 +1,56 @@
+import "server-only";
+import { cache } from "react";
+
+// Public storefront data. No session: anyone can read published products.
+
+export type PublicStore = { name: string; slug: string; bio: string | null; logoUrl: string | null };
+export type PublicProduct = {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  price: number; // kobo
+  currency: string;
+  coverImageUrl: string | null;
+};
+export type PublicProductDetail = PublicProduct & {
+  contents: { fileCount: number; totalBytes: number; kinds: string[] };
+};
+
+export class StorefrontError extends Error {
+  constructor(public readonly status: number) {
+    super(`Storefront request failed (${status})`);
+  }
+}
+
+async function publicFetch<T>(path: string): Promise<T | null> {
+  const base = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+  if (!base) throw new Error("Missing NEXT_PUBLIC_API_URL. See client/.env.example.");
+  let res: Response;
+  try {
+    res = await fetch(`${base}/public${path}`, { cache: "no-store" });
+  } catch {
+    throw new StorefrontError(503);
+  }
+  if (res.status === 404) return null;
+  if (!res.ok) throw new StorefrontError(res.status);
+  return (await res.json()) as T;
+}
+
+// cache(): the page and its metadata share one request
+export const getStorefront = cache((slug: string) =>
+  publicFetch<{ store: PublicStore; products: PublicProduct[] }>(`/stores/${encodeURIComponent(slug)}`),
+);
+
+export const getStorefrontProduct = cache((storeSlug: string, productSlug: string) =>
+  publicFetch<{ store: PublicStore; product: PublicProductDetail; moreFromStore: PublicProduct[] }>(
+    `/stores/${encodeURIComponent(storeSlug)}/products/${encodeURIComponent(productSlug)}`,
+  ),
+);
+
+/** "Pick your price wisely.\n\nThis guide…" → a one-line summary for link previews */
+export function summary(text: string | null | undefined, max = 155): string | undefined {
+  const flat = (text ?? "").replace(/\s+/g, " ").trim();
+  if (!flat) return undefined;
+  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
+}

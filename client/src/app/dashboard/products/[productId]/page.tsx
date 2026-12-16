@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { apiFetch, ApiError, type ProductDetail } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
 import { koboToInput } from "@/lib/money";
+import { getMyStore } from "@/lib/data";
+import { siteUrl } from "@/lib/site";
 import { Alert } from "@/components/ui/alert";
 import { ProductForm } from "../product-form";
 import { updateProductAction } from "../actions";
@@ -44,11 +46,19 @@ async function ProductEditor({ params, searchParams }: PageProps<"/dashboard/pro
     return <Alert>{error instanceof ApiError ? error.message : "We couldn't load this product."}</Alert>;
   }
 
+  const store = product.status === "published" ? await getMyStore().catch(() => null) : null;
+  const liveUrl = store ? `${siteUrl()}/${store.slug}/${product.slug}` : null;
+
   return (
     <div className="mt-3 space-y-6">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <h1 className="min-w-0 truncate font-display text-[2rem] font-medium leading-tight text-ink">{product.title}</h1>
         <StatusBadge status={product.status} />
+        {liveUrl && (
+          <a href={liveUrl} target="_blank" rel="noreferrer" className="ml-auto text-sm font-semibold text-forest hover:underline">
+            View on your store ↗
+          </a>
+        )}
       </div>
       {isNew && product.files.length === 0 && <Alert tone="success">Product created. Now upload what buyers get, then publish.</Alert>}
 
