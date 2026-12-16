@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { apiFetch, type Store } from "@/lib/api";
@@ -12,11 +11,8 @@ export const metadata: Metadata = { title: "Store settings" };
 export default function StoreSettingsPage() {
   return (
     <div className="mx-auto max-w-lg">
-      <Link href="/dashboard" className="text-sm text-neutral-500 hover:text-neutral-800">
-        ← Dashboard
-      </Link>
-      <h1 className="mt-3 text-2xl font-semibold text-neutral-900">Store settings</h1>
-      <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
+      <h1 className=" font-display text-[2rem] font-medium leading-tight text-ink">Store settings</h1>
+      <div className="mt-6 rounded-[1.75rem] border border-sand bg-paper p-5 sm:p-6">
         <Suspense fallback={<div className="h-80 animate-pulse rounded-lg bg-neutral-100" />}>
           <EditStoreForm />
         </Suspense>

@@ -3,10 +3,52 @@
 @theme inline {
   --color-brand: #0b7a4b;
   --color-brand-dark: #08613b;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Dashboard palette: warm paper, deep forest, a marigold accent used sparingly */
+  --color-cream: #f4ede1;
+  --color-paper: #fbf7f0;
+  --color-sand: #e6dccb;
+  --color-ink: #1d1b17;
+  --color-dust: #6f675a;
+  --color-forest: #0f3a2b;
+  --color-forest-soft: #1d5240;
+  --color-marigold: #f0a63a;
+  --color-clay: #b4502f;
+
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --animate-rise: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 body {
   background: #ffffff;
   color: #171717;
+}
+
+/* Fraunces at large sizes: lean on the soft, wonky optical axis for warmth */
+.font-display {
+  font-variation-settings: "SOFT" 100;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }

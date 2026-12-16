@@ -1,31 +1,36 @@
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import type { Metadata } from "next";
+import QRCode from "qrcode";
+import { ApiError, type ProductSummary } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
-import Link from "next/link";
-import { apiFetch, ApiError, type ProductSummary, type Profile, type Store } from "@/lib/api";
-import { storeLink } from "@/lib/slug";
+import { getMyProducts, getMyStore, getProfile } from "@/lib/data";
+import { greeting, lagosDate, tipOfTheDay } from "@/lib/lagos";
+import { STORE_PAGES_LIVE, storeUrl } from "@/lib/site";
 import { Alert } from "@/components/ui/alert";
+import { Amount, HideAmountsToggle } from "@/components/dashboard/amounts";
+import { SetupSteps, buildSteps } from "@/components/dashboard/setup-steps";
+import { ShareKit } from "@/components/dashboard/share-kit";
+import Link from "next/link";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Home" };
 
 export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
-      <Dashboard searchParams={searchParams} />
+    <Suspense fallback={<HomeSkeleton />}>
+      <Home searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
+const rise = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
+
+async function Home({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
   await getCurrentUser(); // verifies the session; redirects to /login if there is none
 
-  let profile: Profile;
-  let store: Store | null;
+  let profile, store, products: ProductSummary[];
   try {
-    [{ profile }, { store }] = await Promise.all([
-      apiFetch<{ profile: Profile }>("/me"),
-      apiFetch<{ store: Store | null }>("/stores/me"),
-    ]);
+    [profile, store] = await Promise.all([getProfile(), getMyStore()]);
+    products = store ? await getMyProducts() : [];
   } catch (error) {
     const message =
       error instanceof ApiError && error.code === "api_unreachable"
@@ -38,95 +43,100 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
     return <Alert>{message}</Alert>;
   }
 
-  // Product counts are a nice-to-have on this page; don't fail the dashboard over them.
-  const products = store
-    ? await apiFetch<{ products: ProductSummary[] }>("/products").then((r) => r.products, () => null)
-    : null;
-  const live = products?.filter((p) => p.status === "published").length ?? 0;
-
-  const firstName = profile.fullName?.trim().split(/\s+/)[0];
   const justCreated = (await searchParams).store === "created";
+  const now = new Date();
+  const firstName = profile.fullName?.trim().split(/\s+/)[0];
+  const live = products.filter((p) => p.status === "published").length;
+  const drafts = products.filter((p) => p.status === "draft").length;
+  const url = store ? storeUrl(store.slug) : null;
+  const qrSvg = url
+    ? await QRCode.toString(url, { type: "svg", margin: 0, color: { dark: "#0f3a2b", light: "#0000" }, errorCorrectionLevel: "M" })
+    : "";
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-neutral-900">Welcome, {firstName || "there"} 👋</h1>
-        <p className="mt-1 text-sm text-neutral-500">Here’s where you’ll manage your store, products and payouts.</p>
-      </div>
+    <div className="space-y-6 lg:space-y-8">
+      <header className="animate-rise flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div>
+          <p className="text-sm text-dust">{lagosDate(now)}</p>
+          <h1 className="font-display mt-1 text-[2.4rem] font-medium leading-[1.02] tracking-tight sm:text-[3.25rem]">
+            {greeting(now)}, {firstName || "there"}.
+          </h1>
+        </div>
+        <HideAmountsToggle />
+      </header>
 
-      <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-        <h2 className="text-sm font-semibold text-neutral-900">Your account</h2>
-        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
-          <div>
-            <dt className="text-neutral-500">Name</dt>
-            <dd className="font-medium text-neutral-900">{profile.fullName || "Not set"}</dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500">Email</dt>
-            <dd className="break-all font-medium text-neutral-900">{profile.email}</dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500">Verification</dt>
-            <dd className="font-medium capitalize text-neutral-900">{profile.kycStatus}</dd>
-          </div>
-        </dl>
-      </section>
-
-      {store ? (
-        <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-          {justCreated && (
-            <p className="mb-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">🎉 Your store is ready.</p>
-          )}
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-neutral-900">{store.name}</h2>
-              <p className="mt-0.5 truncate text-sm text-brand">{storeLink(store.slug)}</p>
-              {store.bio && <p className="mt-2 text-sm text-neutral-600">{store.bio}</p>}
-            </div>
-            <Link
-              href="/dashboard/store"
-              className="shrink-0 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-50"
-            >
-              Edit
-            </Link>
-          </div>
-          <div className="mt-4 flex items-center justify-between gap-4 border-t border-neutral-100 pt-4">
-            <p className="text-sm text-neutral-600">
-              {products === null
-                ? "Your products"
-                : products.length === 0
-                  ? "No products yet. Add your first one to start selling."
-                  : `${products.length} ${products.length === 1 ? "product" : "products"} · ${live} live`}
-            </p>
-            <Link
-              href={products?.length === 0 ? "/dashboard/products/new" : "/dashboard/products"}
-              className="shrink-0 rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-dark"
-            >
-              {products?.length === 0 ? "Add product" : "Manage products"}
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <section className="rounded-2xl border border-dashed border-neutral-300 bg-white p-5">
-          <h2 className="text-sm font-semibold text-neutral-900">Create your store</h2>
-          <p className="mt-1 text-sm text-neutral-500">Pick a name and a link buyers will remember. Takes a minute.</p>
-          <Link
-            href="/dashboard/store/new"
-            className="mt-4 inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark"
-          >
-            Create store
-          </Link>
-        </section>
+      {justCreated && store && (
+        <p role="status" className="animate-rise flex items-center gap-3 rounded-2xl border border-marigold/50 bg-marigold/15 px-4 py-3 text-sm">
+          <span aria-hidden="true" className="text-lg">🎉</span>
+          <span>
+            <strong className="font-semibold">Your store is ready.</strong> {store.name} has its link. Next, add the first thing you’ll sell.
+          </span>
+        </p>
       )}
+
+      {/* Two independent columns, so a short card never leaves a hole beside a tall one */}
+      <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className="space-y-6 lg:col-span-7 lg:space-y-8">
+          <div className="animate-rise" style={rise(60)}>
+            <SetupSteps steps={buildSteps(store, products)} />
+          </div>
+          <section aria-label="Your numbers" className="animate-rise rounded-[1.75rem] border border-sand bg-paper" style={rise(180)}>
+            <dl className="grid grid-cols-3 divide-x divide-sand">
+              <div className="p-5 sm:p-6">
+                <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-dust">Earnings</dt>
+                <dd className="font-display mt-2 text-[1.9rem] font-medium leading-none sm:text-[2.6rem]">
+                  <Amount kobo={0} zero="₦0" />
+                </dd>
+                <dd className="mt-2 text-xs text-dust">Checkout opens soon</dd>
+              </div>
+              <Stat label="Live" value={live} note={live === 1 ? "product" : "products"} href="/dashboard/products" />
+              <Stat label="Drafts" value={drafts} note={drafts ? "waiting to publish" : "all clear"} href="/dashboard/products" />
+            </dl>
+          </section>
+        </div>
+        <div className="space-y-6 lg:col-span-5 lg:space-y-8">
+          <div className="animate-rise" style={rise(120)}>
+            {store && url ? (
+              <ShareKit storeName={store.name} url={url} qrSvg={qrSvg} live={STORE_PAGES_LIVE} />
+            ) : (
+              <section className="flex h-full flex-col justify-center rounded-[1.75rem] border border-dashed border-sand bg-paper/60 p-7">
+                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-dust">Your store link</p>
+                <p className="font-display mt-3 text-2xl font-medium leading-tight">mindvill.com/<span className="text-dust">your-store</span></p>
+                <p className="mt-2 text-sm text-dust">Create your store to claim a link. Short links are easier to say out loud and type into a bio.</p>
+              </section>
+            )}
+          </div>
+          <aside className="animate-rise relative overflow-hidden rounded-[1.75rem] bg-marigold/20 p-6" style={rise(240)}>
+            <p className="relative text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-clay">Today’s tip</p>
+            <p className="relative mt-3 text-[1.05rem] leading-relaxed text-ink/90">{tipOfTheDay(now)}</p>
+          </aside>
+        </div>
+      </div>
     </div>
   );
 }
 
-function DashboardSkeleton() {
+function Stat({ label, value, note, href }: { label: string; value: number; note: string; href: string }) {
+  return (
+    <div className="p-5 sm:p-6">
+      <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-dust">{label}</dt>
+      <dd className="font-display tabular mt-2 text-[1.9rem] font-medium leading-none sm:text-[2.6rem]">
+        <Link href={href} className="hover:text-forest">{value}</Link>
+      </dd>
+      <dd className="mt-2 text-xs text-dust">{note}</dd>
+    </div>
+  );
+}
+
+function HomeSkeleton() {
   return (
     <div className="space-y-6" aria-hidden="true">
-      <div className="h-8 w-64 animate-pulse rounded bg-neutral-200" />
-      <div className="h-28 animate-pulse rounded-2xl bg-neutral-200" />
+      <div className="h-4 w-40 animate-pulse rounded bg-sand" />
+      <div className="h-12 w-80 max-w-full animate-pulse rounded-lg bg-sand" />
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="h-96 animate-pulse rounded-[1.75rem] bg-forest/20 lg:col-span-7" />
+        <div className="h-96 animate-pulse rounded-[1.75rem] bg-sand/70 lg:col-span-5" />
+      </div>
     </div>
   );
 }

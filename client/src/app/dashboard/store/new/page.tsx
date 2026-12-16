@@ -15,9 +15,9 @@ export default function NewStorePage() {
       <Link href="/dashboard" className="text-sm text-neutral-500 hover:text-neutral-800">
         ← Dashboard
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold text-neutral-900">Create your store</h1>
+      <h1 className="mt-3 font-display text-[2rem] font-medium leading-tight text-ink">Create your store</h1>
       <p className="mt-1 text-sm text-neutral-500">You can change all of this later.</p>
-      <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
+      <div className="mt-6 rounded-[1.75rem] border border-sand bg-paper p-5 sm:p-6">
         <Suspense fallback={<div className="h-80 animate-pulse rounded-lg bg-neutral-100" />}>
           <NewStoreForm />
         </Suspense>

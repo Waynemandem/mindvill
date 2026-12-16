@@ -1,0 +1,54 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { signOut } from "@/app/(auth)/actions";
+import { getCurrentUser } from "@/lib/auth";
+import { getMyStore, getProfile, initials } from "@/lib/data";
+import { ArrowIcon, LogoutIcon, StoreIcon } from "@/components/dashboard/icons";
+
+export const metadata: Metadata = { title: "More" };
+
+export default function MorePage() {
+  return (
+    <div className="space-y-6">
+      <h1 className="font-display text-[2.4rem] font-medium leading-none tracking-tight">More</h1>
+      <Suspense fallback={<div className="h-24 animate-pulse rounded-[1.75rem] bg-sand/70" />}>
+        <Account />
+      </Suspense>
+      <ul className="overflow-hidden rounded-[1.75rem] border border-sand bg-paper">
+        <li>
+          <Link href="/dashboard/store" className="flex items-center gap-4 px-5 py-4 hover:bg-sand/40">
+            <StoreIcon className="text-forest" />
+            <span className="flex-1 font-medium">Store settings</span>
+            <ArrowIcon width={17} height={17} className="text-dust" />
+          </Link>
+        </li>
+        <li className="border-t border-sand">
+          <form action={signOut}>
+            <button type="submit" className="flex w-full items-center gap-4 px-5 py-4 text-left font-medium text-clay hover:bg-sand/40">
+              <LogoutIcon />
+              Log out
+            </button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+async function Account() {
+  await getCurrentUser();
+  const [profile, store] = await Promise.all([getProfile(), getMyStore()]);
+  return (
+    <section className="flex items-center gap-4 rounded-[1.75rem] bg-forest p-5 text-cream">
+      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-marigold text-lg font-semibold text-forest">
+        {initials(profile.fullName, profile.email)}
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-lg font-semibold">{profile.fullName || "Your account"}</p>
+        <p className="truncate text-sm text-cream/70">{profile.email}</p>
+        <p className="mt-1 text-xs text-cream/55">{store ? store.name : "No store yet"}</p>
+      </div>
+    </section>
+  );
+}

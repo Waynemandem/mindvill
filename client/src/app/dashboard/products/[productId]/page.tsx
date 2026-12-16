@@ -47,7 +47,7 @@ async function ProductEditor({ params, searchParams }: PageProps<"/dashboard/pro
   return (
     <div className="mt-3 space-y-6">
       <div className="flex items-center gap-3">
-        <h1 className="min-w-0 truncate text-2xl font-semibold text-neutral-900">{product.title}</h1>
+        <h1 className="min-w-0 truncate font-display text-[2rem] font-medium leading-tight text-ink">{product.title}</h1>
         <StatusBadge status={product.status} />
       </div>
       {isNew && product.files.length === 0 && <Alert tone="success">Product created. Now upload what buyers get, then publish.</Alert>}
@@ -82,7 +82,7 @@ async function ProductEditor({ params, searchParams }: PageProps<"/dashboard/pro
 
 function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+    <section className="rounded-[1.75rem] border border-sand bg-paper p-5">
       <h2 className="text-sm font-semibold text-neutral-900">{title}</h2>
       {subtitle && <p className="mt-0.5 text-xs text-neutral-500">{subtitle}</p>}
       <div className="mt-4">{children}</div>
