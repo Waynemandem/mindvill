@@ -8,6 +8,8 @@
     "target": "es2023",
     "lib": ["es2023"],
     "types": ["node"],
+    // Explicit so builds that extend this file from another folder (Vercel does) still find @types.
+    "typeRoots": ["./node_modules/@types"],
 
     "sourceMap": true,
 

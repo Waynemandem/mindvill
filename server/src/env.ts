@@ -15,7 +15,12 @@ function required(name: string): string {
 
 export const env = {
   port: Number(process.env.PORT ?? 4000),
-  clientUrl: process.env.CLIENT_URL ?? "http://localhost:3000",
+  // The client's URL(s) allowed by CORS. Comma-separated for more than one,
+  // e.g. "https://mindvill.com,https://www.mindvill.com".
+  clientUrls: (process.env.CLIENT_URL ?? "http://localhost:3000")
+    .split(",")
+    .map((url) => url.trim().replace(/\/+$/, ""))
+    .filter(Boolean),
   databaseUrl: required("DATABASE_URL"),
   supabaseUrl: required("SUPABASE_URL").replace(/\/+$/, ""),
   // Only for older Supabase projects that sign tokens with a shared secret (HS256).

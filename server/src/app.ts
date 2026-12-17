@@ -10,7 +10,7 @@ import { errorHandler, notFound } from "./middleware/error.js";
 export const app = express();
 
 app.disable("x-powered-by");
-app.use(cors({ origin: env.clientUrl, credentials: true }));
+app.use(cors({ origin: env.clientUrls, credentials: true }));
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (_req, res) => {
@@ -24,3 +24,6 @@ app.use("/public", storefrontRouter);
 
 app.use(notFound);
 app.use(errorHandler);
+
+// Vercel may pick src/app.ts as the entry file, so it exports the app by default too.
+export default app;

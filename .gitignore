@@ -20,3 +20,5 @@ Thumbs.db
 
 # IDE
 .vscode/
+# Vercel
+.vercel/
