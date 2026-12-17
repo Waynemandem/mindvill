@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckIcon, CopyIcon, DownloadIcon, LockIcon, ShareIcon, WhatsAppIcon, XIcon } from "./icons";
+import { ArrowIcon, CheckIcon, CopyIcon, DownloadIcon, LockIcon, ShareIcon, WhatsAppIcon, XIcon } from "./icons";
 
 type Props = {
   storeName: string;
@@ -108,10 +108,20 @@ export function ShareKit({ storeName, url, qrSvg, live }: Props) {
         </div>
       </div>
 
+      {live && (
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline"
+        >
+          View your store <ArrowIcon width={15} height={15} />
+        </a>
+      )}
       {error && <p role="alert" className="mt-3 text-sm text-clay">{error}</p>}
       {!live && (
         <p className="mt-4 border-t border-dashed border-sand pt-4 text-sm leading-relaxed text-dust">
-          Store pages go live in the next update. Sharing is locked until then, so nobody lands on an empty page. Your link and QR code won’t change.
+          Sharing is paused for now. Your link and QR code won’t change.
         </p>
       )}
     </section>

@@ -15,6 +15,16 @@
   --color-marigold: #f0a63a;
   --color-clay: #b4502f;
 
+  /* Storefront palette: light sky blue, deepening to navy */
+  --color-frost: #f5f9fe;
+  --color-mist: #e7f0fa;
+  --color-ice: #cddff3;
+  --color-tide: #8fb3dc;
+  --color-harbour: #2c5f93;
+  --color-navy: #0c2444;
+  --color-navy-soft: #1a3a63;
+  --color-slate-ink: #4c6380;
+
   --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 
@@ -51,4 +61,12 @@ body {
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Storefront backdrop: light blue, with a navy wash at the top that fades out */
+.storefront-bg {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(12, 36, 68, 0.55), rgba(12, 36, 68, 0) 70%),
+    linear-gradient(180deg, #9fc2e7 0%, #cddff3 220px, #e7f0fa 520px, #eef4fb 100%);
+  background-attachment: scroll;
 }
