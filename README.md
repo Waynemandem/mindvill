@@ -91,7 +91,7 @@ The speed has to be real, and it can't put the platform at risk.
 | Payments | Paystack (main), Flutterwave (backup and mobile money) |
 | KYC | Paystack BVN resolve / Dojah / Smile ID |
 | Messaging | Resend (email), Termii (SMS / WhatsApp) |
-| Hosting | Vercel (client), Railway / Render (server) |
+| Hosting | Vercel: two projects, `client` and `server` |
 | Monitoring | Sentry, uptime checks |
 
 ### Engineering rules
