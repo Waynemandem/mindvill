@@ -66,13 +66,13 @@ export function SetupSteps({ steps }: { steps: Step[] }) {
   return (
     <section className="relative isolate overflow-hidden rounded-[1.75rem] bg-forest p-6 text-cream shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_24px_48px_-28px_rgba(15,58,43,0.7)] sm:p-8">
       <AdirePattern className="pointer-events-none absolute inset-0 -z-10 text-cream/[0.11]" />
-      <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-marigold">Getting started</p>
+      <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-accent-light">Getting started</p>
       <h2 className="font-display mt-3 max-w-md text-[2rem] font-medium leading-[1.05] sm:text-[2.6rem]">{headline(steps)}</h2>
 
       <div className="mt-6 flex items-center gap-4">
         <div className="flex flex-1 gap-1.5" aria-hidden="true">
           {steps.map((s, i) => (
-            <span key={i} className={`h-1.5 flex-1 rounded-full ${s.state === "done" ? "bg-marigold" : "bg-cream/15"}`} />
+            <span key={i} className={`h-1.5 flex-1 rounded-full ${s.state === "done" ? "bg-accent-light" : "bg-cream/15"}`} />
           ))}
         </div>
         <p className="tabular shrink-0 text-sm text-cream/70">
@@ -86,7 +86,7 @@ export function SetupSteps({ steps }: { steps: Step[] }) {
             <span
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
                 step.state === "done"
-                  ? "bg-marigold text-forest"
+                  ? "bg-accent text-white"
                   : step.state === "locked"
                     ? "border border-dashed border-cream/25 text-cream/45"
                     : i === current

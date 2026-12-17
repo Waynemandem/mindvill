@@ -40,7 +40,7 @@ export function SidebarNav({ path = null }: { path?: string | null }) {
                 active ? "bg-forest text-cream" : "text-ink/75 hover:bg-sand/60 hover:text-ink"
               }`}
             >
-              <Icon className={active ? "text-marigold" : "text-dust group-hover:text-ink"} />
+              <Icon className={active ? "text-accent" : "text-dust group-hover:text-ink"} />
               {item.label}
             </Link>
           </li>
@@ -69,7 +69,7 @@ export function TabBar({ path = null }: { path?: string | null }) {
                 active ? "text-forest" : "text-dust"
               }`}
             >
-              <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${active ? "bg-forest text-marigold" : ""}`}>
+              <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${active ? "bg-forest text-accent-light" : ""}`}>
                 <Icon width={21} height={21} />
               </span>
               {item.label}

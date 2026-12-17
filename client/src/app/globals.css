@@ -1,10 +1,15 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-brand: #0b7a4b;
-  --color-brand-dark: #08613b;
+  /* Accent: Electric Royal Blue */
+  --color-brand: #315cff;
+  --color-brand-dark: #2447d9;
+  --color-accent: #315cff;
+  --color-accent-dark: #2447d9;
+  /* Lighter blue for text and marks on the dark forest panels, where #315cff is too dim to read */
+  --color-accent-light: #9db0ff;
 
-  /* Dashboard palette: warm paper, deep forest, a marigold accent used sparingly */
+  /* Dashboard palette: warm paper, deep forest, an electric blue accent used sparingly */
   --color-cream: #f4ede1;
   --color-paper: #fbf7f0;
   --color-sand: #e6dccb;
@@ -12,7 +17,6 @@
   --color-dust: #6f675a;
   --color-forest: #0f3a2b;
   --color-forest-soft: #1d5240;
-  --color-marigold: #f0a63a;
   --color-clay: #b4502f;
 
   /* Storefront palette: light sky blue, deepening to navy */

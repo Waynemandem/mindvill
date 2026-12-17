@@ -1,17 +1,44 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ProductForm } from "../product-form";
 import { createProductAction } from "../actions";
+import { PRODUCT_TYPES, TypePicker } from "./type-picker";
 
 export const metadata: Metadata = { title: "New product" };
 
-export default function NewProductPage() {
+export default function NewProductPage({ searchParams }: PageProps<"/dashboard/products/new">) {
+  return (
+    <Suspense fallback={<div className="mx-auto h-96 max-w-3xl animate-pulse rounded-2xl bg-sand/40" />}>
+      <NewProduct searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function NewProduct({ searchParams }: Pick<PageProps<"/dashboard/products/new">, "searchParams">) {
+  const { type } = await searchParams;
+  const chosen = PRODUCT_TYPES.find((t) => t.id === type && t.available);
+
+  if (!chosen) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <Link href="/dashboard/products" className="text-sm text-neutral-500 hover:text-neutral-800">
+          ← Products
+        </Link>
+        <h1 className="mt-3 font-display text-[2rem] font-medium leading-tight text-ink">What are you selling?</h1>
+        <p className="mt-1 text-sm text-neutral-500">Pick a product type. You can’t change it later, so choose the one that fits best.</p>
+        <TypePicker />
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-lg">
-      <Link href="/dashboard/products" className="text-sm text-neutral-500 hover:text-neutral-800">
-        ← Products
+      <Link href="/dashboard/products/new" className="text-sm text-neutral-500 hover:text-neutral-800">
+        ← Product types
       </Link>
-      <h1 className="mt-3 font-display text-[2rem] font-medium leading-tight text-ink">New product</h1>
+      <p className="mt-3 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-accent">{chosen.name}</p>
+      <h1 className="mt-1 font-display text-[2rem] font-medium leading-tight text-ink">New product</h1>
       <p className="mt-1 text-sm text-neutral-500">Start with the basics. You’ll upload files and a cover on the next step.</p>
       <div className="mt-6 rounded-[1.75rem] border border-sand bg-paper p-5 sm:p-6">
         <ProductForm action={createProductAction} submitLabel="Continue" pendingLabel="Creating…" />

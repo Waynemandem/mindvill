@@ -150,7 +150,7 @@ async function drawPoster(storeName: string, url: string, display: string) {
   ctx.fill();
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#f0a63a";
+  ctx.fillStyle = "#9db0ff";
   ctx.font = `600 30px ${uiFont}`;
   ctx.fillText("SCAN TO SHOP", W / 2, 205);
 

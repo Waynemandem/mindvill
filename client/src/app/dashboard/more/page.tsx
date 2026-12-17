@@ -41,7 +41,7 @@ async function Account() {
   const [profile, store] = await Promise.all([getProfile(), getMyStore()]);
   return (
     <section className="flex items-center gap-4 rounded-[1.75rem] bg-forest p-5 text-cream">
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-marigold text-lg font-semibold text-forest">
+      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-semibold text-white">
         {initials(profile.fullName, profile.email)}
       </span>
       <div className="min-w-0">

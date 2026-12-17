@@ -19,7 +19,7 @@ export default function PayoutsPage() {
       </div>
 
       <section className="relative overflow-hidden rounded-[1.75rem] bg-forest p-7 text-cream sm:p-9">
-        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-marigold">Available balance</p>
+        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-accent-light">Available balance</p>
         <p className="font-display mt-3 text-5xl font-medium leading-none sm:text-6xl">
           <Amount kobo={0} zero="₦0.00" />
         </p>
@@ -32,7 +32,7 @@ export default function PayoutsPage() {
         <ol className="mt-6 grid gap-6 sm:grid-cols-3">
           {PLAN.map((step, i) => (
             <li key={step.title}>
-              <span className="font-display text-4xl font-medium text-marigold">0{i + 1}</span>
+              <span className="font-display text-4xl font-medium text-accent">0{i + 1}</span>
               <p className="mt-2 font-semibold">{step.title}</p>
               <p className="mt-1 text-sm leading-relaxed text-dust">{step.body}</p>
             </li>
