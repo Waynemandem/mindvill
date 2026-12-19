@@ -9,7 +9,7 @@ import { LogoutIcon } from "@/components/dashboard/icons";
 function Wordmark() {
   return (
     <Link href="/dashboard" className="font-display text-[1.65rem] font-semibold leading-none tracking-tight text-forest">
-      Mindvill<span className="text-marigold">.</span>
+      Mindvill<span className="text-accent">.</span>
     </Link>
   );
 }

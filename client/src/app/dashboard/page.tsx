@@ -66,7 +66,7 @@ async function Home({ searchParams }: Pick<PageProps<"/dashboard">, "searchParam
       </header>
 
       {justCreated && store && (
-        <p role="status" className="animate-rise flex items-center gap-3 rounded-2xl border border-marigold/50 bg-marigold/15 px-4 py-3 text-sm">
+        <p role="status" className="animate-rise flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm">
           <span aria-hidden="true" className="text-lg">🎉</span>
           <span>
             <strong className="font-semibold">Your store is ready.</strong> {store.name} has its link. Next, add the first thing you’ll sell.
@@ -106,8 +106,8 @@ async function Home({ searchParams }: Pick<PageProps<"/dashboard">, "searchParam
               </section>
             )}
           </div>
-          <aside className="animate-rise relative overflow-hidden rounded-[1.75rem] bg-marigold/20 p-6" style={rise(240)}>
-            <p className="relative text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-clay">Today’s tip</p>
+          <aside className="animate-rise relative overflow-hidden rounded-[1.75rem] bg-accent/10 p-6" style={rise(240)}>
+            <p className="relative text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-accent-dark">Today’s tip</p>
             <p className="relative mt-3 text-[1.05rem] leading-relaxed text-ink/90">{tipOfTheDay(now)}</p>
           </aside>
         </div>

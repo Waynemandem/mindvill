@@ -70,3 +70,21 @@ export const XIcon = (p: P) => (
     <path d="M17.75 3h3.07l-6.71 7.67L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.18-8.2L2 3h6.34l4.37 5.78L17.75 3Zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44Z" />
   </svg>
 );
+export const PlayIcon = (p: P) => (
+  <svg {...base(p)}><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><path d="m10.5 9.5 4 2.5-4 2.5z" /></svg>
+);
+export const CrownIcon = (p: P) => (
+  <svg {...base(p)}><path d="M4 17.5 3.5 8l5 4 3.5-6 3.5 6 5-4-.5 9.5z" /><path d="M4.5 20h15" /></svg>
+);
+export const TicketIcon = (p: P) => (
+  <svg {...base(p)}><path d="M3.5 9.5v-2h17v2a2.5 2.5 0 0 0 0 5v2h-17v-2a2.5 2.5 0 0 0 0-5Z" /><path d="M14 7.5v9" strokeDasharray="1.5 2" /></svg>
+);
+export const CalendarIcon = (p: P) => (
+  <svg {...base(p)}><rect x="4" y="5.5" width="16" height="14" rx="2.5" /><path d="M4 10h16" /><path d="M8.5 3.5v4M15.5 3.5v4" /></svg>
+);
+export const TruckIcon = (p: P) => (
+  <svg {...base(p)}><path d="M3.5 6.5h10v10h-10z" /><path d="M13.5 9.5h4l3 3.5v3.5h-7" /><circle cx="7.5" cy="17.5" r="1.75" /><circle cx="17" cy="17.5" r="1.75" /></svg>
+);
+export const LayersIcon = (p: P) => (
+  <svg {...base(p)}><path d="M12 4 3.5 8.5 12 13l8.5-4.5z" /><path d="m3.5 12.5 8.5 4.5 8.5-4.5" /><path d="m3.5 16 8.5 4.5 8.5-4.5" /></svg>
+);

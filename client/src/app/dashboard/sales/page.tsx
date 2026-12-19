@@ -9,7 +9,7 @@ export default function SalesPage() {
     <div className="space-y-6">
       <h1 className="font-display text-[2.4rem] font-medium leading-none tracking-tight sm:text-5xl">Sales</h1>
       <section className="rounded-[1.75rem] border border-sand bg-paper p-7 sm:p-10">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-forest text-marigold">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-forest text-accent-light">
           <ChartIcon width={24} height={24} />
         </span>
         <h2 className="font-display mt-5 max-w-lg text-2xl font-medium leading-tight sm:text-3xl">Every order will show up here, the moment it’s paid.</h2>
